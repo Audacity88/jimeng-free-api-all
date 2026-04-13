@@ -936,7 +936,7 @@ async function uploadMediaForVideo(
   const timestamp = now.toISOString().replace(/[:\-]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const randomStr = Math.random().toString(36).substring(2, 12);
 
-  const vodHost = "https://vod.bytedanceapi.com";
+  const vodHost = ri.isCN ? "https://vod.bytedanceapi.com" : "https://vod-normal-sg.capcutapi.com";
   const applyUrl = `${vodHost}/?Action=ApplyUploadInner&Version=2020-11-19&SpaceName=${spaceName}&FileType=video&IsInner=1&FileSize=${fileSize}&s=${randomStr}`;
 
   const requestHeaders: Record<string, string> = {
