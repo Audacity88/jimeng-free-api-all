@@ -7,7 +7,7 @@ import path from 'path';
 import { spawn } from 'child_process';
 
 import fs from 'fs-extra';
-import { format as dateFormat } from 'date-fns';
+import { format as dateFormat } from 'date-fns/format';
 import 'colors';
 
 const CRASH_RESTART_LIMIT = 600;  //进程崩溃重启次数限制

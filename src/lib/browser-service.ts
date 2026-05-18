@@ -1,4 +1,4 @@
-import { chromium, Browser, BrowserContext, Page, Route } from "playwright-core";
+import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 import logger from "@/lib/logger.ts";
 import { getCookiesForBrowser, getCookiesForBrowserInternational } from "@/api/controllers/core.ts";
 
@@ -60,7 +60,8 @@ class BrowserService {
     this.launching = (async () => {
       logger.info("BrowserService: 正在启动 Chromium 浏览器...");
       try {
-        this.browser = await chromium.launch({
+        const { chromium } = await import("playwright-core");
+        const launchOptions: Parameters<typeof chromium.launch>[0] = {
           headless: true,
           args: [
             "--no-sandbox",
@@ -71,7 +72,14 @@ class BrowserService {
             "--no-zygote",
             "--single-process",
           ],
-        });
+        };
+
+        if (process.env.JIMENG_CHROME_PATH) {
+          launchOptions.executablePath = process.env.JIMENG_CHROME_PATH;
+          logger.info(`BrowserService: 使用自定义 Chromium 路径: ${process.env.JIMENG_CHROME_PATH}`);
+        }
+
+        this.browser = await chromium.launch(launchOptions);
 
         this.browser.on("disconnected", () => {
           logger.warn("BrowserService: 浏览器已断开连接");
