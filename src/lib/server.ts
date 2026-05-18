@@ -2,7 +2,6 @@ import Koa from 'koa';
 import KoaRouter from 'koa-router';
 import koaRange from 'koa-range';
 import koaCors from "koa2-cors";
-import koaBody from 'koa-body';
 import _ from 'lodash';
 
 import Exception from './exceptions/Exception.ts';
@@ -26,18 +25,7 @@ class Server {
         this.app.use(koaRange);
         this.router = new KoaRouter({ prefix: config.service.urlPrefix });
 
-        // 预先创建 koa-body 中间件，支持 multipart 文件上传
-        this.koaBodyMiddleware = koaBody({
-            multipart: true,
-            formidable: {
-                maxFileSize: 100 * 1024 * 1024, // 100MB
-                keepExtensions: true,
-            },
-            formLimit: '100mb',
-            jsonLimit: '100mb',
-            textLimit: '100mb',
-            parsedMethods: ['POST', 'PUT', 'PATCH'],
-        });
+        this.koaBodyMiddleware = null;
 
         // 前置处理异常拦截
         this.app.use(async (ctx: any, next: Function) => {
@@ -100,7 +88,7 @@ class Server {
         // 载荷解析器支持（只处理未被自定义解析器处理的请求）
         this.app.use(async (ctx: any, next: Function) => {
             if (!ctx._jsonProcessed) {
-                await this.koaBodyMiddleware(ctx, next);
+                await (await this.getKoaBodyMiddleware())(ctx, next);
             } else {
                 await next();
             }
@@ -111,6 +99,23 @@ class Server {
             logger.error(err);
         });
         logger.success("Server initialized");
+    }
+
+    private async getKoaBodyMiddleware() {
+        if (this.koaBodyMiddleware) return this.koaBodyMiddleware;
+        const { default: koaBody } = await import('koa-body');
+        this.koaBodyMiddleware = koaBody({
+            multipart: true,
+            formidable: {
+                maxFileSize: 100 * 1024 * 1024, // 100MB
+                keepExtensions: true,
+            },
+            formLimit: '100mb',
+            jsonLimit: '100mb',
+            textLimit: '100mb',
+            parsedMethods: ['POST', 'PUT', 'PATCH'],
+        });
+        return this.koaBodyMiddleware;
     }
 
     /**

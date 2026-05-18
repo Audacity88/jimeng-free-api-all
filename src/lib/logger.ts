@@ -4,7 +4,7 @@ import _util from 'util';
 import 'colors';
 import _ from 'lodash';
 import fs from 'fs-extra';
-import { format as dateFormat } from 'date-fns';
+import { format as dateFormat } from 'date-fns/format';
 
 import config from './config.ts';
 import util from './util.ts';
